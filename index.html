@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Customer · Tactic · Product — Node Editor</title>
+<title>Sanctuary — Refined Node Map (editor)</title>
 <style>
 :root{
   --bg:#f7f6f3;--surface:#fff;--surface-2:#f0eee9;--line:#e2dfd8;--line-2:#cfcbc1;
@@ -22,33 +22,45 @@ body{margin:0;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px}
 .top{padding:16px 20px 0;max-width:1320px;margin:0 auto}
 h1{font-size:22px;font-weight:600;margin:0 0 2px}
-.hint{font-size:13px;color:var(--text-2);margin:0 0 14px}
+.hint{font-size:13px;color:var(--text-2);margin:0 0 12px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 button,select{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--line-2);
   background:var(--surface);color:var(--text);border-radius:8px;cursor:pointer}
 button:hover{background:var(--surface-2)}
 button.on{background:var(--sel);color:var(--bg);border-color:var(--sel)}
 .sep{flex:1}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--text-2);margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--text-2);margin-bottom:10px}
 .legend span{display:flex;align-items:center;gap:6px}
 .dot{width:10px;height:10px;border-radius:50%}
+.chip{padding:1px 7px;border-radius:20px;font-size:11px;border:1px solid var(--line-2);color:var(--text-2)}
 .stage{position:relative;max-width:1320px;margin:0 auto;border:1px solid var(--line);
   border-radius:12px;background:var(--surface);overflow:auto;height:72vh;min-height:520px}
-.canvas{position:relative;width:1240px;height:980px}
+.canvas{position:relative;width:1240px;height:1160px}
 #edges{position:absolute;inset:0;width:100%;height:100%}
-.node{position:absolute;width:154px;padding:9px 11px 10px;border:1.5px solid var(--line-2);border-radius:var(--radius);
+.node{position:absolute;width:158px;padding:9px 11px 10px;border:1.5px solid var(--line-2);border-radius:var(--radius);
   background:var(--surface);cursor:grab;user-select:none;touch-action:none;z-index:2}
 .node:active{cursor:grabbing}
 .node .ttl{font-weight:600;font-size:13px;line-height:1.25;pointer-events:none}
 .node .sb{font-size:11px;color:var(--text-2);margin-top:2px;pointer-events:none}
+.node .pill{display:inline-block;margin-top:6px;font-size:10px;padding:1px 7px;border-radius:20px;
+  background:var(--surface-2);color:var(--text-3);border:1px solid var(--line);pointer-events:none}
 .node.cust{border-color:var(--c-cust);background:var(--c-cust-bg)}
 .node.tac{border-color:var(--c-tac);background:var(--c-tac-bg)}
 .node.prod{border-color:var(--c-prod);background:var(--c-prod-bg)}
+.node.st-later{border-style:dashed;opacity:.82}
+.node.st-parked{opacity:.42;border-style:dashed}
+.node.st-online{border-style:dotted;opacity:.95}
+.node.st-online .pill{color:var(--c-cust);border-color:var(--c-cust)}
 .node.sel{outline:2px solid var(--sel);outline-offset:2px}
 .node.linksrc{outline:2px dashed var(--c-tac);outline-offset:2px}
-.edge{fill:none;stroke:var(--line-2);stroke-width:2;cursor:pointer}
+.edge{fill:none;stroke:var(--text-3);stroke-width:1.5;opacity:.5;cursor:pointer}
+.edge.e-core{stroke:var(--text);stroke-width:2.2;opacity:.85}
+.edge.e-fold{stroke:var(--c-prod);stroke-width:2;opacity:.7}
+.edge.e-later{stroke-dasharray:5 4;opacity:.4}
+.edge.e-parked{stroke-dasharray:2 4;opacity:.2;stroke-width:1.2}
+.edge.e-online{stroke:var(--c-cust);stroke-dasharray:1 5;stroke-linecap:round;opacity:.6;stroke-width:2}
 .edge:hover{stroke:var(--text-2)}
-.edge.sel{stroke:var(--sel);stroke-width:2.5}
+.edge.sel{stroke:var(--sel);stroke-width:2.6;opacity:1;stroke-dasharray:none}
 .panel{max-width:1320px;margin:14px auto 60px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
 .editor{flex:1;min-width:280px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:16px 18px}
 .editor h3{margin:0 0 12px;font-size:14px;font-weight:600}
@@ -59,12 +71,13 @@ button.on{background:var(--sel);color:var(--bg);border-color:var(--sel)}
 .editor .danger{border-color:#c0504d;color:#c0504d}
 .muted{color:var(--text-3);font-size:13px}
 footer{max-width:1320px;margin:0 auto;padding:0 20px 50px;font-size:12px;color:var(--text-3)}
+@media(max-width:680px){h1{font-size:20px}}
 </style>
 </head>
 <body>
 <div class="top">
-  <h1>Customer · Tactic · Product — node editor</h1>
-  <p class="hint">Drag to move · click to select &amp; edit · double-click to rename · <b>Link</b> mode: click two nodes to connect · click a line to select it · press Delete to remove the selection. Changes auto-save in this browser.</p>
+  <h1>Sanctuary — refined node map</h1>
+  <p class="hint">Drag to move · click to select &amp; edit · double-click to rename · <b>Link</b> mode connects two nodes · click a line to select it · Delete removes the selection. Status shows the refined model; all nodes are kept. Auto-saves in this browser.</p>
   <div class="bar">
     <select id="addType">
       <option value="cust">Customer</option>
@@ -84,6 +97,12 @@ footer{max-width:1320px;margin:0 auto;padding:0 20px 50px;font-size:12px;color:v
     <span><i class="dot" style="background:var(--c-cust)"></i>Customer</span>
     <span><i class="dot" style="background:var(--c-tac)"></i>Tactic</span>
     <span><i class="dot" style="background:var(--c-prod)"></i>Product</span>
+    <span style="width:14px"></span>
+    <span><i class="chip">Core</i> active spine</span>
+    <span><i class="chip">In Sanctuary</i> folded in</span>
+    <span><i class="chip" style="border-style:dotted">Online</i> online consultancy</span>
+    <span><i class="chip" style="border-style:dashed">Later</i> expansion</span>
+    <span><i class="chip" style="opacity:.5">Parked</i> frozen</span>
   </div>
 </div>
 
@@ -91,7 +110,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 20px 50px;font-size:12px;color:v
   <div class="canvas" id="canvas">
     <svg id="edges"><defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" fill="var(--line-2)"></path>
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--text-3)"></path>
       </marker>
     </defs></svg>
   </div>
@@ -104,200 +123,172 @@ footer{max-width:1320px;margin:0 auto;padding:0 20px 50px;font-size:12px;color:v
   </div>
 </div>
 
-<footer>Self-contained — publish this file anywhere. Your edits save to this browser's local storage; use Export JSON to back them up or move them.</footer>
+<footer>Refined model: Sanctuary is the bet · HNW founders are the anchor · funders fold in as peers · the health/longevity residency is the hero, with strategy/research as delivered depth and the online continuation · builders &amp; standalone consulting parked · hubs/funder-access later. Self-contained — publish anywhere. Edits save to this browser; use Export JSON to back up or move them.</footer>
 
 <script>
 (function(){
-var KEY="dw_node_editor_v1";
+var KEY="dw_node_editor_v4";
+var RANK={core:0,fold:1,online:2,later:3,parked:4};
 var defaults={
  nodes:[
-  {id:"c_a",type:"cust",title:"Web3 & AI teams",sub:"Funded, pre-PMF",x:40,y:30},
-  {id:"c_b",type:"cust",title:"Product builders",sub:"Solo / early founders",x:40,y:185},
-  {id:"c_c",type:"cust",title:"HNW founders",sub:"Capital + meaning",x:40,y:340},
-  {id:"c_d",type:"cust",title:"Funders & VCs",sub:"Want deal flow",x:40,y:495},
-  {id:"c_e",type:"cust",title:"Space owners",sub:"Coliving / hubs",x:40,y:650},
-  {id:"c_f",type:"cust",title:"Traditional orgs",sub:"Stuck on coordination",x:40,y:805},
-  {id:"t_irl",type:"tac",title:"Curated IRL events",sub:"Salons, enclaves, funnel",x:540,y:30},
-  {id:"t_intros",type:"tac",title:"Personal intros",sub:"Warm referrals",x:540,y:150},
-  {id:"t_online",type:"tac",title:"Updates & case studies",sub:"Proof, online",x:540,y:270},
-  {id:"t_freegroup",type:"tac",title:"Free Online Group",sub:"Top of funnel",x:540,y:390},
-  {id:"t_notion",type:"tac",title:"Async transparency",sub:"Notion tracking",x:540,y:510},
-  {id:"t_vip",type:"tac",title:"1:1 VIP outreach",sub:"Post-event",x:540,y:630},
-  {id:"t_ladder",type:"tac",title:"Land & expand",sub:"Grown into",x:540,y:750},
-  {id:"p_clarity",type:"prod",title:"Clarity Session",sub:"€450 / $500",x:1040,y:20},
-  {id:"p_sprint",type:"prod",title:"Strategy & Design Sprint",sub:"from €2,500",x:1040,y:110},
-  {id:"p_partnership",type:"prod",title:"Strategic Partnership",sub:"€2.5k–$4k / mo",x:1040,y:200},
-  {id:"p_freegroup",type:"prod",title:"Free Online Group",sub:"$30 / mo",x:1040,y:290},
-  {id:"p_residency",type:"prod",title:"Sanctuary Residency",sub:"2-week cohort",x:1040,y:380},
-  {id:"p_membership",type:"prod",title:"Sanctuary Membership",sub:"$100 / mo",x:1040,y:470},
-  {id:"p_useracq",type:"prod",title:"User Acquisition",sub:"Distribution",x:1040,y:560},
-  {id:"p_hubs",type:"prod",title:"Co-ownership & Hubs",sub:"Capital instrument",x:1040,y:650},
-  {id:"p_pms",type:"prod",title:"Property Mgmt System",sub:"Template",x:1040,y:740},
-  {id:"p_events",type:"prod",title:"Events",sub:"Salons / workshops",x:1040,y:830},
-  {id:"p_funder",type:"prod",title:"Funder Access",sub:"Deal flow + transparency",x:1040,y:920}
+  {id:"c_c",type:"cust",status:"core",title:"Financially-free founders",sub:"Want health, meaning, peers",x:40,y:20},
+  {id:"c_d",type:"cust",status:"fold",title:"Investor-participants",sub:"Peers first, deals later",x:40,y:108},
+  {id:"c_e",type:"cust",status:"later",title:"Hub partners",sub:"Spaces seeking a model",x:40,y:196},
+  {id:"c_a",type:"cust",status:"parked",title:"Protocol teams",sub:"Strong tech, weak GTM",x:40,y:300},
+  {id:"c_b",type:"cust",status:"parked",title:"Product builders",sub:"High-agency, need traction",x:40,y:388},
+  {id:"c_f",type:"cust",status:"parked",title:"Traditional orgs",sub:"Stuck on coordination",x:40,y:476},
+  {id:"c_online",type:"cust",status:"online",title:"Founders needing design",sub:"Products, orgs, websites",x:40,y:600},
+
+  {id:"t_irl",type:"tac",status:"core",title:"Curated IRL events",sub:"Salons, enclaves, magnets",x:540,y:20},
+  {id:"t_intros",type:"tac",status:"core",title:"Personal intros",sub:"Hand-picked referrals",x:540,y:108},
+  {id:"t_vip",type:"tac",status:"core",title:"1:1 VIP outreach",sub:"Land the anchor magnets",x:540,y:196},
+  {id:"t_online",type:"tac",status:"core",title:"Outcomes & case studies",sub:"Biomarker proof, published",x:540,y:284},
+  {id:"t_ladder",type:"tac",status:"core",title:"Land & expand",sub:"Residency into recurring",x:540,y:372},
+  {id:"t_notion",type:"tac",status:"later",title:"Cohort data capture",sub:"Fuels the funder upsell",x:540,y:472},
+  {id:"t_freegroup",type:"tac",status:"parked",title:"Free Online Group",sub:"Builder community, paused",x:540,y:560},
+  {id:"t_newsletter",type:"tac",status:"online",title:"Newsletter",sub:"Sourced the online client",x:540,y:680},
+
+  {id:"p_residency",type:"prod",status:"core",title:"Health/longevity residency",sub:"Hero · 2 weeks · ~$20–25k",x:1040,y:20},
+  {id:"p_membership",type:"prod",status:"core",title:"Alumni membership",sub:"Community + strategy, ongoing",x:1040,y:108},
+  {id:"p_events",type:"prod",status:"core",title:"Salons & events",sub:"Warm-up touchpoints",x:1040,y:196},
+  {id:"p_clarity",type:"prod",status:"fold",title:"Clarity Session",sub:"Sharp problem-mapping",x:1040,y:300},
+  {id:"p_sprint",type:"prod",status:"fold",title:"Strategy & research",sub:"Delivered in the room",x:1040,y:388},
+  {id:"p_partnership",type:"prod",status:"fold",title:"Ongoing strategy",sub:"Recurring 1:1 + network",x:1040,y:476},
+  {id:"p_hubs",type:"prod",status:"later",title:"Co-ownership & hubs",sub:"Co-owned productive spaces",x:1040,y:580},
+  {id:"p_pms",type:"prod",status:"later",title:"Sanctuary template",sub:"Operating model for owners",x:1040,y:668},
+  {id:"p_funder",type:"prod",status:"later",title:"Funder access",sub:"Deal flow from the room",x:1040,y:756},
+  {id:"p_freegroup",type:"prod",status:"parked",title:"Free Online Group",sub:"$30/mo builder tier",x:1040,y:860},
+  {id:"p_useracq",type:"prod",status:"parked",title:"User acquisition",sub:"Network as distribution",x:1040,y:948},
+  {id:"p_online",type:"prod",status:"online",title:"Online consultancy",sub:"Design: products, orgs, sites",x:1040,y:1060}
  ],
  edges:[
-  ["c_a","t_irl"],["c_a","t_intros"],["c_a","t_online"],["c_a","t_ladder"],
-  ["t_irl","p_clarity"],["t_intros","p_clarity"],["t_online","p_sprint"],["t_ladder","p_partnership"],["t_irl","p_useracq"],
-  ["c_b","t_freegroup"],["c_b","t_notion"],["c_b","t_irl"],
-  ["t_freegroup","p_freegroup"],["t_notion","p_freegroup"],["t_irl","p_events"],["t_freegroup","p_membership"],["t_irl","p_membership"],
-  ["c_c","t_irl"],["c_c","t_intros"],["t_irl","p_residency"],["t_intros","p_membership"],["t_intros","p_hubs"],
-  ["c_d","t_vip"],["c_d","t_notion"],["t_vip","p_funder"],["t_notion","p_funder"],["t_vip","p_hubs"],
-  ["c_e","t_intros"],["t_intros","p_pms"],
-  ["c_f","t_intros"],["c_f","t_online"],["c_f","t_ladder"],["t_ladder","p_sprint"]
+  ["c_c","t_irl"],["c_c","t_intros"],["c_c","t_vip"],
+  ["c_d","t_irl"],["c_d","t_intros"],["c_d","t_vip"],
+  ["t_irl","p_events"],["t_irl","p_residency"],
+  ["t_intros","p_residency"],["t_vip","p_residency"],["t_online","p_residency"],
+  ["t_ladder","p_membership"],["t_ladder","p_partnership"],
+  ["p_residency","p_membership"],
+  ["p_residency","p_sprint"],["p_residency","p_clarity"],["p_membership","p_partnership"],
+  ["c_e","t_intros"],["t_intros","p_pms"],["t_intros","p_hubs"],
+  ["c_c","t_notion"],["c_d","t_notion"],["t_notion","p_funder"],
+  ["c_b","t_freegroup"],["t_freegroup","p_freegroup"],["t_freegroup","p_membership"],["c_b","t_notion"],["t_irl","p_useracq"],
+  ["c_a","t_irl"],["c_a","t_intros"],["c_a","t_online"],["t_online","p_sprint"],["c_a","t_ladder"],
+  ["c_f","t_intros"],["c_f","t_online"],["t_intros","p_clarity"],["t_online","p_clarity"],
+  ["c_online","t_newsletter"],["t_newsletter","p_online"]
  ]
 };
 
 var state=load();
 var canvas=document.getElementById("canvas"),svg=document.getElementById("edges");
-var sel=null; // {kind:'node'|'edge', id}
-var linkMode=false, linkSrc=null;
-var els={};
+var sel=null,linkMode=false,linkSrc=null,els={};
 
-function load(){
- try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.nodes)return s;}catch(e){}
- return JSON.parse(JSON.stringify(defaults));
-}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.nodes)return s;}catch(e){}return JSON.parse(JSON.stringify(defaults));}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function nodeById(id){for(var i=0;i<state.nodes.length;i++)if(state.nodes[i].id===id)return state.nodes[i];return null;}
 function edgeKey(e){return e[0]+"__"+e[1];}
+function stat(n){return n&&n.status?n.status:"core";}
+function pillText(s){return s==="fold"?"In Sanctuary":s==="online"?"Online":s==="later"?"Later":s==="parked"?"Parked":"";}
 
 function render(){
- // nodes
  var keep={};
  state.nodes.forEach(function(n){
   keep[n.id]=1;
   var el=els[n.id];
-  if(!el){
-   el=document.createElement("div");el.dataset.id=n.id;
-   el.innerHTML='<div class="ttl"></div><div class="sb"></div>';
-   canvas.appendChild(el);els[n.id]=el;attachDrag(el,n);
-  }
-  el.className="node "+n.type+(sel&&sel.kind==="node"&&sel.id===n.id?" sel":"")+(linkSrc===n.id?" linksrc":"");
+  if(!el){el=document.createElement("div");el.dataset.id=n.id;
+   el.innerHTML='<div class="ttl"></div><div class="sb"></div><div class="pill"></div>';
+   canvas.appendChild(el);els[n.id]=el;attachDrag(el,n);}
+  el.className="node "+n.type+" st-"+stat(n)+(sel&&sel.kind==="node"&&sel.id===n.id?" sel":"")+(linkSrc===n.id?" linksrc":"");
   el.style.left=n.x+"px";el.style.top=n.y+"px";
   el.querySelector(".ttl").textContent=n.title;
   el.querySelector(".sb").textContent=n.sub||"";
+  var pt=pillText(stat(n)),pe=el.querySelector(".pill");
+  pe.textContent=pt;pe.style.display=pt?"inline-block":"none";
  });
  Object.keys(els).forEach(function(id){if(!keep[id]){canvas.removeChild(els[id]);delete els[id];}});
- drawEdges();
- renderEditor();
+ drawEdges();renderEditor();
 }
-function nodeCenter(n){var el=els[n.id];var w=el?el.offsetWidth:154,h=el?el.offsetHeight:48;return {x:n.x+w/2,y:n.y+h/2,w:w,h:h};}
+function nodeCenter(n){var el=els[n.id];var w=el?el.offsetWidth:158,h=el?el.offsetHeight:54;return {x:n.x+w/2,y:n.y+h/2};}
+function edgeStatus(a,b){var r=Math.max(RANK[stat(a)],RANK[stat(b)]);return ["core","fold","online","later","parked"][r];}
 function drawEdges(){
- // clear paths but keep defs
- var defs=svg.querySelector("defs");
- svg.innerHTML="";svg.appendChild(defs);
+ var defs=svg.querySelector("defs");svg.innerHTML="";svg.appendChild(defs);
  state.edges.forEach(function(e){
   var a=nodeById(e[0]),b=nodeById(e[1]);if(!a||!b)return;
-  var ca=nodeCenter(a),cb=nodeCenter(b);
-  var x1=ca.x,y1=ca.y,x2=cb.x,y2=cb.y;
-  var mx=(x1+x2)/2;
+  var ca=nodeCenter(a),cb=nodeCenter(b),mx=(ca.x+cb.x)/2;
   var p=document.createElementNS("http://www.w3.org/2000/svg","path");
-  p.setAttribute("d","M"+x1+","+y1+" C"+mx+","+y1+" "+mx+","+y2+" "+x2+","+y2);
-  p.setAttribute("class","edge"+(sel&&sel.kind==="edge"&&sel.id===edgeKey(e)?" sel":""));
+  p.setAttribute("d","M"+ca.x+","+ca.y+" C"+mx+","+ca.y+" "+mx+","+cb.y+" "+cb.x+","+cb.y);
+  p.setAttribute("class","edge e-"+edgeStatus(a,b)+(sel&&sel.kind==="edge"&&sel.id===edgeKey(e)?" sel":""));
   p.setAttribute("marker-end","url(#arrow)");
   p.addEventListener("click",function(ev){ev.stopPropagation();selectEdge(e);});
   svg.appendChild(p);
  });
 }
-
 function attachDrag(el,n){
  var sx,sy,ox,oy,moved;
  el.addEventListener("pointerdown",function(ev){
-  if(ev.button!==0)return;
-  ev.preventDefault();
-  if(linkMode){return;} // handled on click
-  moved=false;sx=ev.clientX;sy=ev.clientY;ox=n.x;oy=n.y;
-  el.setPointerCapture(ev.pointerId);
-  function mv(e){
-   var dx=e.clientX-sx,dy=e.clientY-sy;
-   if(Math.abs(dx)+Math.abs(dy)>3)moved=true;
-   n.x=Math.max(0,ox+dx);n.y=Math.max(0,oy+dy);
-   el.style.left=n.x+"px";el.style.top=n.y+"px";drawEdges();
-  }
-  function up(e){
-   el.releasePointerCapture(ev.pointerId);
-   el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);
-   if(moved){save();}else{selectNode(n.id);}
-  }
+  if(ev.button!==0)return;ev.preventDefault();if(linkMode)return;
+  moved=false;sx=ev.clientX;sy=ev.clientY;ox=n.x;oy=n.y;el.setPointerCapture(ev.pointerId);
+  function mv(e){var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;
+   n.x=Math.max(0,ox+dx);n.y=Math.max(0,oy+dy);el.style.left=n.x+"px";el.style.top=n.y+"px";drawEdges();}
+  function up(){el.releasePointerCapture(ev.pointerId);el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);
+   if(moved)save();else selectNode(n.id);}
   el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);
  });
- el.addEventListener("click",function(ev){
-  if(linkMode){ev.stopPropagation();handleLink(n.id);}
- });
- el.addEventListener("dblclick",function(ev){
-  ev.stopPropagation();selectNode(n.id);
-  var inp=document.getElementById("f_title");if(inp){inp.focus();inp.select();}
- });
+ el.addEventListener("click",function(ev){if(linkMode){ev.stopPropagation();handleLink(n.id);}});
+ el.addEventListener("dblclick",function(ev){ev.stopPropagation();selectNode(n.id);var i=document.getElementById("f_title");if(i){i.focus();i.select();}});
 }
-
 function handleLink(id){
  if(!linkSrc){linkSrc=id;render();return;}
  if(linkSrc===id){linkSrc=null;render();return;}
- var exists=state.edges.some(function(e){return e[0]===linkSrc&&e[1]===id;});
- if(!exists)state.edges.push([linkSrc,id]);
+ if(!state.edges.some(function(e){return e[0]===linkSrc&&e[1]===id;}))state.edges.push([linkSrc,id]);
  linkSrc=null;save();render();
 }
-
 function selectNode(id){sel={kind:"node",id:id};linkSrc=null;render();}
 function selectEdge(e){sel={kind:"edge",id:edgeKey(e),edge:e};render();}
 function clearSel(){sel=null;linkSrc=null;render();}
-
 function renderEditor(){
  var box=document.getElementById("editor");
  if(!sel){box.innerHTML='<h3>Nothing selected</h3><p class="muted">Click a node to edit it, or a line to remove a connection.</p>';return;}
  if(sel.kind==="edge"){
   var a=nodeById(sel.edge[0]),b=nodeById(sel.edge[1]);
-  box.innerHTML='<h3>Connection</h3><p class="muted">'+(a?a.title:"?")+' &rarr; '+(b?b.title:"?")+'</p>'
-   +'<div class="row"><button class="danger" id="delEdge">Delete connection</button></div>';
-  document.getElementById("delEdge").onclick=function(){
-   state.edges=state.edges.filter(function(e){return edgeKey(e)!==sel.id;});clearSel();save();
-  };
+  box.innerHTML='<h3>Connection</h3><p class="muted">'+(a?a.title:"?")+' &rarr; '+(b?b.title:"?")+'</p><div class="row"><button class="danger" id="delEdge">Delete connection</button></div>';
+  document.getElementById("delEdge").onclick=function(){state.edges=state.edges.filter(function(e){return edgeKey(e)!==sel.id;});clearSel();save();};
   return;
  }
  var n=nodeById(sel.id);if(!n){clearSel();return;}
  box.innerHTML='<h3>Edit node</h3>'
   +'<label>Title</label><input id="f_title" value="">'
   +'<label>Subtitle</label><input id="f_sub" value="">'
-  +'<label>Type</label><select id="f_type">'
-  +'<option value="cust">Customer</option><option value="tac">Tactic</option><option value="prod">Product</option></select>'
+  +'<label>Type</label><select id="f_type"><option value="cust">Customer</option><option value="tac">Tactic</option><option value="prod">Product</option></select>'
+  +'<label>Status</label><select id="f_status"><option value="core">Core — active spine</option><option value="fold">In Sanctuary — folded in</option><option value="online">Online — online consultancy</option><option value="later">Later — expansion</option><option value="parked">Parked — frozen</option></select>'
   +'<div class="row"><button id="dup">Duplicate</button><button class="danger" id="delNode">Delete node</button></div>';
- var ft=document.getElementById("f_title"),fs=document.getElementById("f_sub"),fy=document.getElementById("f_type");
- ft.value=n.title;fs.value=n.sub||"";fy.value=n.type;
+ var ft=document.getElementById("f_title"),fs=document.getElementById("f_sub"),fy=document.getElementById("f_type"),fst=document.getElementById("f_status");
+ ft.value=n.title;fs.value=n.sub||"";fy.value=n.type;fst.value=stat(n);
  ft.oninput=function(){n.title=ft.value;els[n.id].querySelector(".ttl").textContent=n.title;drawEdges();save();};
  fs.oninput=function(){n.sub=fs.value;els[n.id].querySelector(".sb").textContent=n.sub;save();};
  fy.onchange=function(){n.type=fy.value;render();save();};
- document.getElementById("delNode").onclick=function(){
-  state.nodes=state.nodes.filter(function(x){return x.id!==n.id;});
-  state.edges=state.edges.filter(function(e){return e[0]!==n.id&&e[1]!==n.id;});
-  clearSel();save();
- };
- document.getElementById("dup").onclick=function(){
-  var nid="n"+Date.now();
-  state.nodes.push({id:nid,type:n.type,title:n.title+" copy",sub:n.sub,x:n.x+30,y:n.y+30});
-  selectNode(nid);save();
- };
+ fst.onchange=function(){n.status=fst.value;render();save();};
+ document.getElementById("delNode").onclick=function(){state.nodes=state.nodes.filter(function(x){return x.id!==n.id;});state.edges=state.edges.filter(function(e){return e[0]!==n.id&&e[1]!==n.id;});clearSel();save();};
+ document.getElementById("dup").onclick=function(){var nid="n"+Date.now();state.nodes.push({id:nid,type:n.type,status:stat(n),title:n.title+" copy",sub:n.sub,x:n.x+30,y:n.y+30});selectNode(nid);save();};
 }
-
-// toolbar
 document.getElementById("add").onclick=function(){
- var t=document.getElementById("addType").value;
- var st=document.getElementById("stage");
- var nid="n"+Date.now();
- state.nodes.push({id:nid,type:t,title:"New "+({cust:"customer",tac:"tactic",prod:"product"})[t],sub:"",
-  x:st.scrollLeft+120,y:st.scrollTop+80});
+ var t=document.getElementById("addType").value,st=document.getElementById("stage"),nid="n"+Date.now();
+ state.nodes.push({id:nid,type:t,status:"core",title:"New "+({cust:"customer",tac:"tactic",prod:"product"})[t],sub:"",x:st.scrollLeft+120,y:st.scrollTop+80});
  selectNode(nid);save();
 };
 var linkBtn=document.getElementById("link");
 linkBtn.onclick=function(){linkMode=!linkMode;linkSrc=null;linkBtn.classList.toggle("on",linkMode);render();};
 document.getElementById("arrange").onclick=function(){
- var col={cust:{x:40,y:20,n:0},tac:{x:540,y:20,n:0},prod:{x:1040,y:20,n:0}};
- state.nodes.forEach(function(n){var c=col[n.type]||col.tac;n.x=c.x;n.y=c.y+c.n*92;c.n++;});
+ var colX={cust:40,tac:540,prod:1040},buckets={cust:[],tac:[],prod:[]};
+ state.nodes.forEach(function(n){buckets[n.type].push(n);});
+ Object.keys(buckets).forEach(function(t){
+  buckets[t].sort(function(a,b){return RANK[stat(a)]-RANK[stat(b)];});
+  buckets[t].forEach(function(n,i){n.x=colX[t];n.y=20+i*90;});
+ });
  save();render();
 };
 document.getElementById("export").onclick=function(){
  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
- var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="node-map.json";a.click();
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sanctuary-node-map.json";a.click();
 };
 document.getElementById("import").onclick=function(){document.getElementById("file").click();};
 document.getElementById("file").onchange=function(ev){
@@ -306,25 +297,15 @@ document.getElementById("file").onchange=function(ev){
  r.readAsText(f);ev.target.value="";
 };
 document.getElementById("reset").onclick=function(){
- if(confirm("Reset to the original map? Your current edits will be lost.")){
-  els={};canvas.querySelectorAll(".node").forEach(function(e){e.remove();});
-  state=JSON.parse(JSON.stringify(defaults));clearSel();save();
- }
+ if(confirm("Reset to the refined model? Your current edits will be lost.")){els={};canvas.querySelectorAll(".node").forEach(function(e){e.remove();});state=JSON.parse(JSON.stringify(defaults));clearSel();save();}
 };
-document.getElementById("stage").addEventListener("click",function(ev){
- if(ev.target.id==="stage"||ev.target.id==="canvas"||ev.target.id==="edges")clearSel();
-});
+document.getElementById("stage").addEventListener("click",function(ev){if(ev.target.id==="stage"||ev.target.id==="canvas"||ev.target.id==="edges")clearSel();});
 document.addEventListener("keydown",function(ev){
- if((ev.key==="Delete"||ev.key==="Backspace")&&sel){
-  var a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="SELECT"))return;
-  ev.preventDefault();
-  if(sel.kind==="node"){state.nodes=state.nodes.filter(function(x){return x.id!==sel.id;});
-   state.edges=state.edges.filter(function(e){return e[0]!==sel.id&&e[1]!==sel.id;});}
-  else{state.edges=state.edges.filter(function(e){return edgeKey(e)!==sel.id;});}
-  clearSel();save();
- }
+ if((ev.key==="Delete"||ev.key==="Backspace")&&sel){var a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="SELECT"))return;ev.preventDefault();
+  if(sel.kind==="node"){state.nodes=state.nodes.filter(function(x){return x.id!==sel.id;});state.edges=state.edges.filter(function(e){return e[0]!==sel.id&&e[1]!==sel.id;});}
+  else state.edges=state.edges.filter(function(e){return edgeKey(e)!==sel.id;});
+  clearSel();save();}
 });
-
 render();
 })();
 </script>
